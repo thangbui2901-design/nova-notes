@@ -35,19 +35,26 @@ jobs:
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           data = json.load(sys.stdin)["devices"]
-          ipad = None
+          ios18_ipad = None
+          ios18_any = None
+          any_ipad = None
           fallback = None
           for runtime, devices in sorted(data.items(), reverse=True):
               if "iOS" not in runtime:
                   continue
+              is_ios18 = "iOS-18" in runtime
               for d in devices:
                   if not d.get("isAvailable"):
                       continue
                   if fallback is None:
                       fallback = d["udid"]
-                  if "iPad" in d["name"] and ipad is None:
-                      ipad = d["udid"]
-          print(ipad or fallback or "")
+                  if "iPad" in d["name"] and any_ipad is None:
+                      any_ipad = d["udid"]
+                  if is_ios18 and ios18_any is None:
+                      ios18_any = d["udid"]
+                  if is_ios18 and "iPad" in d["name"] and ios18_ipad is None:
+                      ios18_ipad = d["udid"]
+          print(ios18_ipad or ios18_any or any_ipad or fallback or "")
           ')
           echo "Using Simulator UDID: $SIM_ID"
           xcodebuild test \

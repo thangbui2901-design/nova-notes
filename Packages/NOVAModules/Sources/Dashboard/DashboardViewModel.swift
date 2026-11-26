@@ -68,12 +68,17 @@ public final class DashboardViewModel {
             if let recent = notebooks.first {
                 targetNotebook = recent
             } else {
-                let inboxSubject = subjects.first ?? (try subjectRepo.createSubject(
-                    name: "General Studies",
-                    detail: "Personal quick notes & scratchpad",
-                    colorHex: "#2563EB",
-                    iconName: "book.closed"
-                ))
+                let inboxSubject: Subject
+                if let existing = subjects.first {
+                    inboxSubject = existing
+                } else {
+                    inboxSubject = try subjectRepo.createSubject(
+                        name: "General Studies",
+                        detail: "Personal quick notes & scratchpad",
+                        colorHex: "#2563EB",
+                        iconName: "book.closed"
+                    )
+                }
                 targetNotebook = try notebookRepo.createNotebook(
                     title: "Quick Notes",
                     subtitle: "Capture ideas immediately",
