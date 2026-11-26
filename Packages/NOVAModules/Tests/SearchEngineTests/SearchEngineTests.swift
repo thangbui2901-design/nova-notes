@@ -7,7 +7,7 @@ import SwiftData
 @testable import NoteEngine
 @testable import SearchEngine
 
-@Suite("SearchEngine Local Search Tests")
+@Suite("SearchEngine Local Search Tests", .serialized)
 struct SearchEngineTests {
     @MainActor
     private func makeContext() throws -> ModelContext {

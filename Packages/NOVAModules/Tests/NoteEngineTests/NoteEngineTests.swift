@@ -6,7 +6,7 @@ import SwiftData
 @testable import Persistence
 @testable import NoteEngine
 
-@Suite("NoteEngine Repository & Formatting Tests")
+@Suite("NoteEngine Repository & Formatting Tests", .serialized)
 struct NoteEngineTests {
     @MainActor
     private func makeContext() throws -> ModelContext {

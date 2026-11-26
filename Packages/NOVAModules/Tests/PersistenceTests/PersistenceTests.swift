@@ -5,7 +5,7 @@ import SwiftData
 @testable import DataLayer
 @testable import Persistence
 
-@Suite("Persistence, Seeding, Soft-Delete & Reconciliation Tests")
+@Suite("Persistence, Seeding, Soft-Delete & Reconciliation Tests", .serialized)
 struct PersistenceTests {
     @MainActor
     private func makeTestController() throws -> PersistenceController {
@@ -63,11 +63,15 @@ struct PersistenceTests {
         let context = controller.container.mainContext
 
         let subject = Subject(name: "Physics", deviceID: "test-ipad-001")
-        let notebook = Notebook(title: "Mechanics", subject: subject, deviceID: "test-ipad-001")
-        let page = NotePage(title: "Newton's Laws", notebook: notebook, deviceID: "test-ipad-001")
+        let notebook = Notebook(title: "Mechanics", deviceID: "test-ipad-001")
+        let page = NotePage(title: "Newton's Laws", deviceID: "test-ipad-001")
         context.insert(subject)
         context.insert(notebook)
         context.insert(page)
+        notebook.subject = subject
+        notebook.subjectID = subject.id
+        page.notebook = notebook
+        page.notebookID = notebook.id
         try context.save()
 
         try SoftDeleteService.softDelete(subject: subject, cascadeToChildren: true, deviceID: "test-ipad-001", in: context)
@@ -110,9 +114,11 @@ struct PersistenceTests {
 
         // Now parent Subject and FlashcardDeck arrive later
         let parentSubject = Subject(id: subjectID, name: "History", deviceID: "ipad-001")
-        let parentDeck = FlashcardDeck(id: deckID, title: "World History Deck", subject: parentSubject, deviceID: "ipad-001")
+        let parentDeck = FlashcardDeck(id: deckID, title: "World History Deck", deviceID: "ipad-001")
         context.insert(parentSubject)
         context.insert(parentDeck)
+        parentDeck.subject = parentSubject
+        parentDeck.subjectID = parentSubject.id
         try context.save()
 
         let report = try RelationshipReconciler.reconcileAll(in: context, deviceID: "test-ipad-001")

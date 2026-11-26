@@ -69,11 +69,13 @@ public final class NotebookRepository {
             subtitle: subtitle.trimmingCharacters(in: .whitespacesAndNewlines),
             coverColorHex: coverColorHex,
             coverIconName: coverIconName,
-            subject: subject,
-            defaultPaperTemplate: resolvedTemplate,
             deviceID: deviceID
         )
         context.insert(notebook)
+        notebook.subject = subject
+        notebook.subjectID = subject?.id
+        notebook.defaultPaperTemplate = resolvedTemplate
+        notebook.defaultPaperTemplateID = resolvedTemplate?.id
         try context.save()
         return notebook
     }
@@ -134,10 +136,11 @@ public final class NotebookRepository {
             title: trimmed,
             colorHex: colorHex,
             sortOrder: nextOrder,
-            notebook: notebook,
             deviceID: deviceID
         )
         context.insert(section)
+        section.notebook = notebook
+        section.notebookID = notebook.id
         notebook.touch(deviceID: deviceID)
         try context.save()
         return section
@@ -220,17 +223,21 @@ public final class NotebookRepository {
         let resolvedTitle = trimmedTitle.isEmpty ? "Page \(nextIndex + 1)" : trimmedTitle
         let plainText = NoteFormattingService.stripMarkdownToPlainText(initialMarkdown)
 
+        let resolvedTemplate = paperTemplate ?? notebook.defaultPaperTemplate
         let page = NotePage(
             title: resolvedTitle,
             pageIndex: nextIndex,
             plainTextContent: plainText,
             markdownContent: initialMarkdown,
-            notebook: notebook,
-            section: section,
-            paperTemplate: paperTemplate ?? notebook.defaultPaperTemplate,
             deviceID: deviceID
         )
         context.insert(page)
+        page.notebook = notebook
+        page.notebookID = notebook.id
+        page.section = section
+        page.sectionID = section?.id
+        page.paperTemplate = resolvedTemplate
+        page.paperTemplateID = resolvedTemplate?.id
         notebook.touch(deviceID: deviceID)
         try context.save()
         return page
@@ -309,8 +316,12 @@ public final class NotebookRepository {
             !link.isSoftDeleted && (link.tag?.id == tag.id || link.tagID == tag.id)
         }
         if !alreadyLinked {
-            let join = NoteTag(notePage: page, tag: tag, deviceID: deviceID)
+            let join = NoteTag(deviceID: deviceID)
             context.insert(join)
+            join.notePage = page
+            join.notePageID = page.id
+            join.tag = tag
+            join.tagID = tag.id
             page.touch(deviceID: deviceID)
         }
         try context.save()

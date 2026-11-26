@@ -42,14 +42,13 @@ public enum ModelContainerFactory {
         switch preferredMode {
         case .inMemory:
             let config = ModelConfiguration(
-                "NOVANotesInMemory",
+                "NOVANotesInMemory-\(UUID().uuidString)",
                 schema: schema,
                 isStoredInMemoryOnly: true,
                 cloudKitDatabase: .none
             )
             let container = try ModelContainer(
                 for: schema,
-                migrationPlan: NOVAMigrationPlan.self,
                 configurations: [config]
             )
             return PersistenceBootstrapResult(container: container, activeMode: .inMemory)

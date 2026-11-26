@@ -273,7 +273,10 @@ public final class QuizQuestion: NOVAModelMetadata {
         self.quiz = quiz
         self.quizID = quiz?.id
         self.lastModifiedDeviceID = deviceID
-        self.choices = choices
+        if let data = try? JSONEncoder().encode(choices),
+           let encoded = String(data: data, encoding: .utf8) {
+            self.choicesJSON = encoded
+        }
     }
 }
 
