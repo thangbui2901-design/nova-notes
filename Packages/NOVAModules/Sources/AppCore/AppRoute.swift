@@ -1,11 +1,12 @@
 import Foundation
 import Observation
 
-/// Primary top-level workspace sections in NOVA Notes.
+/// Primary top-level workspace sections in NOVA Notes (Vietnamese-friendly academic workspace).
 public enum AppSection: String, CaseIterable, Identifiable, Hashable, Sendable {
     case dashboard
     case subjects
     case notebooks
+    case pdfs
     case study
     case planner
     case aiAssistant
@@ -16,37 +17,39 @@ public enum AppSection: String, CaseIterable, Identifiable, Hashable, Sendable {
 
     public var title: String {
         switch self {
-        case .dashboard: return "Dashboard"
-        case .subjects: return "Subjects"
-        case .notebooks: return "Notebooks"
-        case .study: return "Study"
-        case .planner: return "Planner"
+        case .dashboard: return "Trang chủ"
+        case .subjects: return "Thư mục"
+        case .notebooks: return "Sổ tay"
+        case .pdfs: return "Tài liệu PDF"
+        case .study: return "Ôn tập"
+        case .planner: return "Kế hoạch"
         case .aiAssistant: return "NOVA AI"
-        case .knowledgeLibrary: return "Library"
-        case .settings: return "Settings"
+        case .knowledgeLibrary: return "Thư viện"
+        case .settings: return "Cài đặt"
         }
     }
 
     public var systemImage: String {
         switch self {
-        case .dashboard: return "rectangle.grid.2x2"
-        case .subjects: return "folder"
-        case .notebooks: return "book.closed"
-        case .study: return "rectangle.stack"
+        case .dashboard: return "house.fill"
+        case .subjects: return "folder.fill"
+        case .notebooks: return "book.closed.fill"
+        case .pdfs: return "doc.richtext.fill"
+        case .study: return "rectangle.stack.fill"
         case .planner: return "calendar.badge.clock"
         case .aiAssistant: return "sparkles"
-        case .knowledgeLibrary: return "books.vertical"
-        case .settings: return "gearshape"
+        case .knowledgeLibrary: return "books.vertical.fill"
+        case .settings: return "gearshape.fill"
         }
     }
 
-    /// Compact tab bar subset used on iPhone; remaining sections live in the Library/More drawer.
+    /// Compact 5-tab bar used on iPhone.
     public static let compactPrimaryTabs: [AppSection] = [
         .dashboard,
         .notebooks,
         .study,
         .aiAssistant,
-        .planner
+        .knowledgeLibrary
     ]
 }
 
@@ -63,6 +66,7 @@ public enum AppRoute: Hashable, Sendable {
     case quizDetail(UUID)
     case quizSession(UUID)
     case aiConversation(UUID)
+    case aiContextAction(entityType: String, entityID: UUID, promptHint: String)
     case globalSearch(initialQuery: String)
 }
 

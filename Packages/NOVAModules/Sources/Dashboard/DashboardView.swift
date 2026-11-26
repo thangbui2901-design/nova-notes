@@ -4,7 +4,7 @@ import AppCore
 import DesignSystem
 import DataLayer
 
-/// Connected personal learning Dashboard backed by live SwiftData repositories.
+/// NOVA Notes V2 Home Dashboard styled after the Lavender Pastel design reference.
 public struct DashboardView: View {
     @Environment(\.modelContext) private var modelContext
     private let router: NavigationRouter
@@ -12,6 +12,7 @@ public struct DashboardView: View {
     private let storageModeDescription: String
 
     @State private var viewModel: DashboardViewModel?
+    @State private var userDisplayName: String = "bạn"
 
     public init(
         router: NavigationRouter,
@@ -28,12 +29,13 @@ public struct DashboardView: View {
             if let viewModel {
                 content(viewModel: viewModel)
             } else {
-                ProgressView("Loading workspace…")
+                ProgressView("Đang tải không gian học tập…")
             }
         }
-        .navigationTitle("Dashboard")
+        .navigationTitle("Trang chủ")
         .novaCanvasSurface()
         .onAppear {
+            loadUserName()
             if viewModel == nil {
                 let vm = DashboardViewModel(context: modelContext, deviceID: deviceID)
                 vm.reload()
@@ -48,17 +50,10 @@ public struct DashboardView: View {
     private func content(viewModel: DashboardViewModel) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NOVASpacing.lg) {
-                heroHeader(viewModel: viewModel)
-                statsGrid(viewModel: viewModel)
-
-                if let errorMessage = viewModel.errorMessage {
-                    NOVABadge(errorMessage, systemImage: "exclamationmark.triangle", tint: NOVAColors.urgentCoral)
-                }
-
-                if !viewModel.pinnedSubjects.isEmpty {
-                    pinnedSubjectsSection(viewModel: viewModel)
-                }
-
+                topSearchBar
+                greetingRow(viewModel: viewModel)
+                promoFeatureBanner
+                quickFoldersSection(viewModel: viewModel)
                 recentNotesSection(viewModel: viewModel)
 
                 if !viewModel.bookmarkedPages.isEmpty {
@@ -70,108 +65,161 @@ public struct DashboardView: View {
         }
     }
 
-    private func heroHeader(viewModel: DashboardViewModel) -> some View {
-        NOVACard {
-            VStack(alignment: .leading, spacing: NOVASpacing.md) {
-                HStack(spacing: NOVASpacing.xs) {
-                    NOVABadge("NOVA Notes V2", systemImage: "sparkles", tint: NOVAColors.primaryAccent)
-                    NOVABadge(storageModeDescription, systemImage: "externaldrive", tint: NOVAColors.focusTeal)
-                    Spacer()
-                }
-
-                VStack(alignment: .leading, spacing: NOVASpacing.xxs) {
-                    Text(viewModel.greetingTitle)
-                        .novaTextStyle(NOVATypography.displayTitle)
-                    Text("Your personal local-first learning workspace. Capture notes, organize subjects, and search everything offline.")
-                        .novaTextStyle(NOVATypography.callout, color: NOVAColors.inkSecondary)
-                }
-
-                HStack(spacing: NOVASpacing.sm) {
-                    Button {
-                        if let page = viewModel.createQuickNote() {
-                            router.navigate(to: .noteEditor(page.id))
-                        }
-                    } label: {
-                        Label("Quick Note", systemImage: "square.and.pencil")
-                    }
-                    .buttonStyle(NOVAButtonStyle(variant: .primary))
-
-                    Button {
-                        router.switchSection(.subjects, clearStack: true)
-                    } label: {
-                        Label("Subjects", systemImage: "folder")
-                    }
-                    .buttonStyle(NOVAButtonStyle(variant: .secondary))
-
-                    Button {
-                        router.isSearchPresented = true
-                    } label: {
-                        Label("Search", systemImage: "magnifyingglass")
-                    }
-                    .buttonStyle(NOVAButtonStyle(variant: .secondary))
-                }
-            }
-        }
-    }
-
-    private func statsGrid(viewModel: DashboardViewModel) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: NOVASpacing.md)], spacing: NOVASpacing.md) {
-            statTile(title: "Subjects", value: "\(viewModel.subjects.count)", icon: "folder", tint: NOVAColors.primaryAccent)
-            statTile(title: "Notebooks", value: "\(viewModel.notebooks.count)", icon: "book.closed", tint: NOVAColors.focusTeal)
-            statTile(title: "Note Pages", value: "\(viewModel.totalNotePageCount)", icon: "doc.text", tint: NOVAColors.masterySage)
-            statTile(title: "Bookmarks", value: "\(viewModel.bookmarkedPages.count)", icon: "bookmark.fill", tint: NOVAColors.reviewAmber)
-            statTile(title: "Tags", value: "\(viewModel.totalTagCount)", icon: "tag", tint: NOVAColors.aiAccent)
-        }
-    }
-
-    private func statTile(title: String, value: String, icon: String, tint: Color) -> some View {
-        NOVACard(padding: NOVASpacing.sm) {
+    private var topSearchBar: some View {
+        Button {
+            router.isSearchPresented = true
+        } label: {
             HStack(spacing: NOVASpacing.sm) {
-                Image(systemName: icon)
-                    .font(.headline)
-                    .foregroundStyle(tint)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(tint.opacity(0.12)))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(value)
-                        .novaTextStyle(NOVATypography.sectionTitle)
-                    Text(title)
-                        .novaTextStyle(NOVATypography.caption, color: NOVAColors.inkSecondary)
-                }
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(NOVAColors.inkTertiary)
+                Text("Tìm kiếm ghi chú, tài liệu PDF, thẻ…")
+                    .novaTextStyle(NOVATypography.callout, color: NOVAColors.inkTertiary)
                 Spacer()
+                NOVABadge(storageModeDescription, systemImage: "icloud", tint: NOVAColors.primaryAccent)
             }
+            .padding(.horizontal, NOVASpacing.md)
+            .padding(.vertical, NOVASpacing.sm)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(NOVAColors.elevatedSurface)
+            )
+            .overlay(
+                Capsule(style: .continuous)
+                    .strokeBorder(NOVAColors.hairlineBorder, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func greetingRow(viewModel: DashboardViewModel) -> some View {
+        HStack(alignment: .center, spacing: NOVASpacing.md) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Xin chào, \(userDisplayName)! 👋")
+                    .novaTextStyle(NOVATypography.displayTitle)
+                Text("Chúc bạn có một ngày học tập thật hiệu quả!")
+                    .novaTextStyle(NOVATypography.callout, color: NOVAColors.inkSecondary)
+            }
+            Spacer()
+            Button {
+                if let page = viewModel.createQuickNote() {
+                    router.navigate(to: .noteEditor(page.id))
+                }
+            } label: {
+                Label("Tạo ghi chú mới", systemImage: "plus")
+            }
+            .buttonStyle(NOVAButtonStyle(variant: .primary))
         }
     }
 
-    private func pinnedSubjectsSection(viewModel: DashboardViewModel) -> some View {
-        VStack(alignment: .leading, spacing: NOVASpacing.sm) {
-            Text("Pinned Subjects")
-                .novaTextStyle(NOVATypography.sectionTitle)
+    private var promoFeatureBanner: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: NOVARadius.xl, style: .continuous)
+                .fill(NOVAColors.bannerGradient)
+                .overlay(
+                    RoundedRectangle(cornerRadius: NOVARadius.xl, style: .continuous)
+                        .strokeBorder(NOVAColors.primaryAccent.opacity(0.18), lineWidth: 1)
+                )
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: NOVASpacing.md)], spacing: NOVASpacing.md) {
-                ForEach(viewModel.pinnedSubjects, id: \.id) { subject in
-                    let accent = Color(hex: subject.colorHex)
-                    Button {
-                        router.navigate(to: .subjectDetail(subject.id))
-                    } label: {
-                        NOVACard(padding: NOVASpacing.sm) {
-                            HStack(spacing: NOVASpacing.sm) {
-                                Image(systemName: subject.iconName)
-                                    .foregroundStyle(.white)
-                                    .frame(width: 36, height: 36)
-                                    .background(RoundedRectangle(cornerRadius: NOVARadius.sm, style: .continuous).fill(accent))
-                                VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: NOVASpacing.sm) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Khám phá viết tay Apple Pencil, ghi chú PDF & NOVA AI!")
+                            .novaTextStyle(NOVATypography.sectionTitle)
+                        Text("Tóm tắt giáo trình, sinh Flashcard SM-2, Quiz 4 dạng và Sơ đồ tư duy tự động.")
+                            .novaTextStyle(NOVATypography.callout, color: NOVAColors.inkSecondary)
+                    }
+                    Spacer()
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 36))
+                        .foregroundStyle(NOVAColors.primaryAccent)
+                        .padding(12)
+                        .background(Circle().fill(.white.opacity(0.75)))
+                }
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: NOVASpacing.xs) {
+                        Button("Mở NOVA AI ›") {
+                            router.switchSection(.aiAssistant, clearStack: true)
+                        }
+                        .buttonStyle(NOVAButtonStyle(variant: .secondary))
+
+                        Button("Đọc PDF ›") {
+                            router.switchSection(.pdfs, clearStack: true)
+                        }
+                        .buttonStyle(NOVAButtonStyle(variant: .secondary))
+
+                        Button("Ôn Flashcards ›") {
+                            router.switchSection(.study, clearStack: true)
+                        }
+                        .buttonStyle(NOVAButtonStyle(variant: .secondary))
+                    }
+                }
+            }
+            .padding(NOVASpacing.lg)
+        }
+    }
+
+    private func quickFoldersSection(viewModel: DashboardViewModel) -> some View {
+        VStack(alignment: .leading, spacing: NOVASpacing.sm) {
+            HStack {
+                Text("Thư mục nhanh")
+                    .novaTextStyle(NOVATypography.sectionTitle)
+                Spacer()
+                Button("Xem tất cả ›") {
+                    router.switchSection(.subjects, clearStack: true)
+                }
+                .font(NOVATypography.caption)
+                .foregroundStyle(NOVAColors.primaryAccent)
+            }
+
+            if viewModel.subjects.isEmpty {
+                NOVACard(background: NOVAColors.pastelSky) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Tạo môn học đầu tiên của bạn")
+                                .novaTextStyle(NOVATypography.cardTitle)
+                            Text("Phân loại Học tập, Ngoại ngữ, Dự án cá nhân gọn gàng theo màu pastel.")
+                                .novaTextStyle(NOVATypography.caption, color: NOVAColors.inkSecondary)
+                        }
+                        Spacer()
+                        Button("Quản lý thư mục") {
+                            router.switchSection(.subjects, clearStack: true)
+                        }
+                        .buttonStyle(NOVAButtonStyle(variant: .primary))
+                    }
+                }
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: NOVASpacing.md)], spacing: NOVASpacing.md) {
+                    ForEach(viewModel.subjects.prefix(4), id: \.id) { subject in
+                        let accent = Color(hex: subject.colorHex)
+                        let activeNotebooks = (subject.notebooks ?? []).filter { !$0.isSoftDeleted }.count
+                        let activePages = (subject.notebooks ?? [])
+                            .filter { !$0.isSoftDeleted }
+                            .reduce(0) { $0 + ($1.notePages ?? []).filter { !$0.isSoftDeleted }.count }
+
+                        Button {
+                            router.navigate(to: .subjectDetail(subject.id))
+                        } label: {
+                            NOVACard(padding: NOVASpacing.md, background: NOVAColors.pastelSurface(for: subject.colorHex)) {
+                                VStack(spacing: NOVASpacing.xs) {
+                                    Image(systemName: subject.iconName)
+                                        .font(.system(size: 26, weight: .semibold))
+                                        .foregroundStyle(accent)
+                                        .frame(width: 48, height: 48)
+                                        .background(RoundedRectangle(cornerRadius: NOVARadius.md, style: .continuous).fill(.white.opacity(0.85)))
+
                                     Text(subject.name)
                                         .novaTextStyle(NOVATypography.cardTitle)
                                         .lineLimit(1)
-                                    Text("\((subject.notebooks ?? []).filter { !$0.isSoftDeleted }.count) notebooks")
-                                        .novaTextStyle(NOVATypography.caption, color: NOVAColors.inkSecondary)
+
+                                    Text("\(activePages) ghi chú · \(activeNotebooks) sổ")
+                                        .novaTextStyle(NOVATypography.micro, color: NOVAColors.inkSecondary)
                                 }
-                                Spacer()
+                                .frame(maxWidth: .infinity)
                             }
                         }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
         }
@@ -180,10 +228,10 @@ public struct DashboardView: View {
     private func recentNotesSection(viewModel: DashboardViewModel) -> some View {
         VStack(alignment: .leading, spacing: NOVASpacing.sm) {
             HStack {
-                Text("Recent Notes")
+                Text("Ghi chú gần đây")
                     .novaTextStyle(NOVATypography.sectionTitle)
                 Spacer()
-                Button("All Notebooks") {
+                Button("Xem tất cả ›") {
                     router.switchSection(.notebooks, clearStack: true)
                 }
                 .font(NOVATypography.caption)
@@ -193,46 +241,52 @@ public struct DashboardView: View {
             if viewModel.recentPages.isEmpty {
                 NOVAEmptyStateView(
                     systemImage: "square.and.pencil",
-                    title: "Start Your First Note",
-                    message: "Tap Quick Note above to open a structured Markdown canvas with NOVA paper templates.",
-                    actionTitle: "Create Quick Note"
+                    title: "Bắt đầu trang ghi chú đầu tiên",
+                    message: "Bấm '+ Tạo ghi chú mới' để viết chữ, vẽ bằng Apple Pencil hoặc gắn thẻ ôn tập.",
+                    actionTitle: "Tạo ghi chú mới"
                 ) {
                     if let page = viewModel.createQuickNote() {
                         router.navigate(to: .noteEditor(page.id))
                     }
                 }
             } else {
-                VStack(spacing: NOVASpacing.sm) {
-                    ForEach(viewModel.recentPages, id: \.id) { page in
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 185), spacing: NOVASpacing.md)], spacing: NOVASpacing.md) {
+                    ForEach(viewModel.recentPages.prefix(6), id: \.id) { page in
+                        let pattern = NOVAPaperPattern(rawValue: page.paperTemplate?.styleRaw ?? "ruled") ?? .ruled
+                        let tone = NOVAPaperTone(rawValue: page.paperTemplate?.paperToneRaw ?? "ivory") ?? .ivory
+
                         Button {
                             router.navigate(to: .noteEditor(page.id))
                         } label: {
                             NOVACard(padding: NOVASpacing.sm) {
-                                HStack(alignment: .top, spacing: NOVASpacing.sm) {
-                                    Image(systemName: page.isBookmarked ? "bookmark.fill" : "doc.text")
-                                        .foregroundStyle(page.isBookmarked ? NOVAColors.reviewAmber : NOVAColors.primaryAccent)
-                                        .padding(.top, 2)
+                                VStack(alignment: .leading, spacing: NOVASpacing.xs) {
+                                    ZStack(alignment: .topLeading) {
+                                        PaperCanvasBackground(pattern: pattern, tone: tone, lineSpacing: 15)
+                                            .frame(height: 92)
+                                            .clipShape(RoundedRectangle(cornerRadius: NOVARadius.md, style: .continuous))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: NOVARadius.md, style: .continuous)
+                                                    .strokeBorder(NOVAColors.hairlineBorder, lineWidth: 1)
+                                            )
 
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(page.title)
-                                            .novaTextStyle(NOVATypography.cardTitle)
-                                            .lineLimit(1)
-                                        Text(page.plainTextContent.isEmpty ? "No text yet…" : page.plainTextContent)
-                                            .novaTextStyle(NOVATypography.callout, color: NOVAColors.inkSecondary)
-                                            .lineLimit(2)
-                                        HStack(spacing: NOVASpacing.xs) {
-                                            Text(page.notebook?.title ?? "Notebook")
-                                                .novaTextStyle(NOVATypography.micro, color: NOVAColors.inkTertiary)
-                                            Text("·")
-                                                .foregroundStyle(NOVAColors.inkTertiary)
-                                            Text(page.updatedAt, style: .relative)
-                                                .novaTextStyle(NOVATypography.micro, color: NOVAColors.inkTertiary)
-                                        }
+                                        Text(page.plainTextContent.isEmpty ? "Chưa có nội dung…" : page.plainTextContent)
+                                            .font(NOVATypography.micro)
+                                            .foregroundStyle(tone.isDarkPaper ? Color.white.opacity(0.85) : NOVAColors.inkPrimary.opacity(0.82))
+                                            .lineLimit(4)
+                                            .padding(8)
                                     }
-                                    Spacer()
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption)
-                                        .foregroundStyle(NOVAColors.inkTertiary)
+
+                                    Text(page.title)
+                                        .novaTextStyle(NOVATypography.cardTitle)
+                                        .lineLimit(1)
+
+                                    HStack {
+                                        Text(page.notebook?.title ?? "Sổ tay")
+                                            .lineLimit(1)
+                                        Spacer()
+                                        Text(page.updatedAt, style: .relative)
+                                    }
+                                    .novaTextStyle(NOVATypography.micro, color: NOVAColors.inkTertiary)
                                 }
                             }
                         }
@@ -245,7 +299,7 @@ public struct DashboardView: View {
 
     private func bookmarkedSection(viewModel: DashboardViewModel) -> some View {
         VStack(alignment: .leading, spacing: NOVASpacing.sm) {
-            Text("Bookmarked Pages")
+            Text("Yêu thích & Đánh dấu")
                 .novaTextStyle(NOVATypography.sectionTitle)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -254,7 +308,7 @@ public struct DashboardView: View {
                         Button {
                             router.navigate(to: .noteEditor(page.id))
                         } label: {
-                            NOVACard(padding: NOVASpacing.sm) {
+                            NOVACard(padding: NOVASpacing.sm, background: NOVAColors.pastelHoney) {
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack {
                                         Image(systemName: "bookmark.fill")
@@ -263,7 +317,7 @@ public struct DashboardView: View {
                                             .novaTextStyle(NOVATypography.cardTitle)
                                             .lineLimit(1)
                                     }
-                                    Text(page.notebook?.title ?? "Notebook")
+                                    Text(page.notebook?.title ?? "Sổ tay")
                                         .novaTextStyle(NOVATypography.caption, color: NOVAColors.inkSecondary)
                                 }
                                 .frame(width: 210, alignment: .leading)
@@ -273,6 +327,15 @@ public struct DashboardView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func loadUserName() {
+        let desc = FetchDescriptor<UserPreference>(
+            predicate: #Predicate<UserPreference> { $0.isSoftDeleted == false && $0.key == "profile.displayName" }
+        )
+        if let pref = try? modelContext.fetch(desc).first, !pref.value.isEmpty {
+            userDisplayName = pref.value
         }
     }
 }

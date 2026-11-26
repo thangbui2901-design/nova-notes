@@ -4,6 +4,7 @@ import AppCore
 import DesignSystem
 import DataLayer
 import NoteEngine
+import AudioEngine
 
 /// Rich typed note editor layered directly over live NOVA vector paper templates.
 public struct NoteEditorView: View {
@@ -13,6 +14,7 @@ public struct NoteEditorView: View {
     private let deviceID: String
 
     @State private var viewModel: NoteEditorViewModel?
+    @State private var audioService = LectureAudioService()
     @State private var isTagSheetPresented = false
     @State private var newTagText = ""
 
@@ -249,7 +251,42 @@ public struct NoteEditorView: View {
 
                 Divider().frame(height: 18)
 
-                NOVABadge("Pencil Canvas · Phase 3", systemImage: "pencil.tip", tint: NOVAColors.inkTertiary)
+                Button {
+                    viewModel.saveNow()
+                    router.navigate(to: .drawingCanvas(pageID))
+                } label: {
+                    NOVABadge("Vẽ Apple Pencil", systemImage: "pencil.tip", tint: NOVAColors.primaryAccent)
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    if audioService.isRecording {
+                        if let page = viewModel.page {
+                            _ = audioService.stopRecordingAndAttach(to: page, in: modelContext, deviceID: deviceID)
+                        }
+                    } else {
+                        audioService.startRecording()
+                    }
+                } label: {
+                    NOVABadge(
+                        audioService.isRecording ? "Dừng ghi âm" : "Ghi âm",
+                        systemImage: audioService.isRecording ? "stop.circle.fill" : "mic.fill",
+                        tint: audioService.isRecording ? NOVAColors.urgentCoral : NOVAColors.focusTeal
+                    )
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    viewModel.saveNow()
+                    router.navigate(to: .aiContextAction(
+                        entityType: "NotePage",
+                        entityID: pageID,
+                        promptHint: "Giải thích và tóm tắt ghi chú '\(viewModel.title)'"
+                    ))
+                } label: {
+                    NOVABadge("Hỏi NOVA AI", systemImage: "sparkles", tint: NOVAColors.aiAccent)
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, NOVASpacing.md)
             .padding(.vertical, NOVASpacing.xs)

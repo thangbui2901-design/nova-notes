@@ -4,10 +4,10 @@ options:
   deploymentTarget:
     iOS: "18.0"
   xcodeVersion: "16.0"
-  developmentLanguage: en
+  developmentLanguage: vi
   knownRegions:
-    - en
     - vi
+    - en
   generateEmptyDirectories: true
   groupSortPosition: top
 
@@ -18,6 +18,7 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     TARGETED_DEVICE_FAMILY: "1,2"
     SUPPORTS_MACCATALYST: NO
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
 packages:
   NOVAModules:
@@ -37,7 +38,7 @@ targetTemplates:
       base:
         PRODUCT_NAME: "$(TARGET_NAME)"
         MARKETING_VERSION: "2.0.0"
-        CURRENT_PROJECT_VERSION: "2"
+        CURRENT_PROJECT_VERSION: "3"
         INFOPLIST_FILE: App/Info.plist
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
     dependencies:
@@ -50,9 +51,25 @@ targetTemplates:
       - package: NOVAModules
         product: Persistence
       - package: NOVAModules
+        product: AssetManagement
+      - package: NOVAModules
         product: NoteEngine
       - package: NOVAModules
+        product: DrawingEngine
+      - package: NOVAModules
+        product: PDFEngine
+      - package: NOVAModules
         product: SearchEngine
+      - package: NOVAModules
+        product: StudyEngine
+      - package: NOVAModules
+        product: AIEngine
+      - package: NOVAModules
+        product: CloudSync
+      - package: NOVAModules
+        product: AudioEngine
+      - package: NOVAModules
+        product: AnalyticsEngine
       - package: NOVAModules
         product: Dashboard
       - package: NOVAModules
@@ -61,9 +78,24 @@ targetTemplates:
         product: Notebooks
       - package: NOVAModules
         product: Notes
+      - package: NOVAModules
+        product: Drawing
+      - package: NOVAModules
+        product: PDFReader
+      - package: NOVAModules
+        product: Flashcards
+      - package: NOVAModules
+        product: Quiz
+      - package: NOVAModules
+        product: StudyPlanner
+      - package: NOVAModules
+        product: AIAssistant
+      - package: NOVAModules
+        product: KnowledgeLibrary
+      - package: NOVAModules
+        product: Settings
 
 targets:
-  # Full target with iCloud / CloudKit entitlements (requires Apple Developer signing for CloudKit)
   NOVANotes:
     templates: [NOVANotesAppBase]
     settings:
@@ -75,7 +107,6 @@ targets:
         - NOVANotesTests
       gatherCoverageData: true
 
-  # Sideload-ready local-first target (no CloudKit entitlement; compatible with free Apple ID via Sideloadly/AltStore)
   NOVANotesSideload:
     templates: [NOVANotesAppBase]
     settings:
@@ -102,14 +133,22 @@ targets:
       - package: NOVAModules
         product: Persistence
       - package: NOVAModules
+        product: AssetManagement
+      - package: NOVAModules
         product: NoteEngine
+      - package: NOVAModules
+        product: DrawingEngine
+      - package: NOVAModules
+        product: PDFEngine
       - package: NOVAModules
         product: SearchEngine
       - package: NOVAModules
-        product: Dashboard
+        product: StudyEngine
       - package: NOVAModules
-        product: Subjects
+        product: AIEngine
       - package: NOVAModules
-        product: Notebooks
+        product: CloudSync
       - package: NOVAModules
-        product: Notes
+        product: AudioEngine
+      - package: NOVAModules
+        product: AnalyticsEngine

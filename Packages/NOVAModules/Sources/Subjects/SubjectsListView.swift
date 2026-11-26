@@ -129,30 +129,16 @@ public struct SubjectsListView: View {
     private func subjectCard(_ subject: Subject, viewModel: SubjectsViewModel) -> some View {
         let accent = Color(hex: subject.colorHex)
         let activeNotebooks = (subject.notebooks ?? []).filter { !$0.isSoftDeleted }.count
-        let activeDecks = (subject.flashcardDecks ?? []).filter { !$0.isSoftDeleted }.count
+        let activePages = (subject.notebooks ?? [])
+            .filter { !$0.isSoftDeleted }
+            .reduce(0) { $0 + ($1.notePages ?? []).filter { !$0.isSoftDeleted }.count }
 
         return Button {
             router.navigate(to: .subjectDetail(subject.id))
         } label: {
-            NOVACard {
-                VStack(alignment: .leading, spacing: NOVASpacing.sm) {
-                    HStack(spacing: NOVASpacing.sm) {
-                        Image(systemName: subject.iconName)
-                            .font(.system(size: 18, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 40, height: 40)
-                            .background(RoundedRectangle(cornerRadius: NOVARadius.md, style: .continuous).fill(accent))
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(subject.name)
-                                .novaTextStyle(NOVATypography.cardTitle)
-                                .lineLimit(1)
-                            if !subject.detail.isEmpty {
-                                Text(subject.detail)
-                                    .novaTextStyle(NOVATypography.caption, color: NOVAColors.inkSecondary)
-                                    .lineLimit(1)
-                            }
-                        }
+            NOVACard(padding: NOVASpacing.md, background: NOVAColors.pastelSurface(for: subject.colorHex)) {
+                VStack(spacing: NOVASpacing.sm) {
+                    HStack {
                         Spacer()
                         if subject.isPinned {
                             Image(systemName: "pin.fill")
@@ -160,15 +146,22 @@ public struct SubjectsListView: View {
                                 .foregroundStyle(accent)
                         }
                     }
+                    .frame(height: 12)
 
-                    HStack(spacing: NOVASpacing.xs) {
-                        NOVABadge("\(activeNotebooks) notebooks", systemImage: "book.closed", tint: accent)
-                        if activeDecks > 0 {
-                            NOVABadge("\(activeDecks) decks", systemImage: "rectangle.stack", tint: NOVAColors.masterySage)
-                        }
-                    }
+                    Image(systemName: subject.iconName)
+                        .font(.system(size: 28, weight: .semibold))
+                        .foregroundStyle(accent)
+                        .frame(width: 56, height: 56)
+                        .background(RoundedRectangle(cornerRadius: NOVARadius.lg, style: .continuous).fill(.white.opacity(0.88)))
+
+                    Text(subject.name)
+                        .novaTextStyle(NOVATypography.cardTitle)
+                        .lineLimit(1)
+
+                    Text("\(activePages) ghi chú · \(activeNotebooks) sổ tay")
+                        .novaTextStyle(NOVATypography.caption, color: NOVAColors.inkSecondary)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity)
             }
         }
         .buttonStyle(.plain)

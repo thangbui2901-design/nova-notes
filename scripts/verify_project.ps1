@@ -21,12 +21,17 @@ try {
         if ($openCurly -ne $closeCurly) { $errors += "Unbalanced braces in $($f.Name): $openCurly vs $closeCurly" }
         if ($openParen -ne $closeParen) { $errors += "Unbalanced parens in $($f.Name): $openParen vs $closeParen" }
 
-        # Guard against iOS-only ToolbarItemPlacement in cross-platform SPM Sources (which build on macOS for swift test)
+        # Learned Swift 6 / SwiftData guardrails:
+        if ($raw -match 'SortDescriptor\(\\\w+\.isPinned') {
+            $errors += "Invalid Bool SortDescriptor on isPinned in $($f.Name)"
+        }
+        if ($raw -match '\?\?\s*\(\s*try\b') {
+            $errors += "Throwing operator ?? (try ...) without outer try in $($f.Name)"
+        }
         if ($f.FullName -like "*\Packages\NOVAModules\Sources\*") {
             if ($raw -match '\.topBarTrailing|\.topBarLeading|\.navigationBarTrailing|\.navigationBarLeading') {
                 $errors += "Cross-platform SPM violation (iOS-only toolbar placement) in $($f.Name)"
             }
-            # Guard against unqualified Section(...) when both SwiftUI and DataLayer are imported
             if ($raw -match 'import SwiftUI' -and $raw -match 'import DataLayer') {
                 foreach ($line in ($raw -split "`n")) {
                     if ($line -match '(?<!SwiftUI\.)(?<!DataLayer\.)\bSection\s*\(') {
@@ -34,6 +39,18 @@ try {
                     }
                 }
             }
+        }
+        if ($f.FullName -like "*\Packages\NOVAModules\Tests\*") {
+            if ($raw -match 'return\s+\w+\.container\.mainContext') {
+                $errors += "SwiftData ARC trap: returning container.mainContext without retaining controller in $($f.Name)"
+            }
+        }
+    }
+
+    # Verify AppIcon and NOVALogo exist
+    foreach ($asset in @("App\Assets.xcassets\AppIcon.appiconset\AppIcon.png", "App\Assets.xcassets\NOVALogo.imageset\NOVALogo.png")) {
+        if (-not (Test-Path $asset)) {
+            $errors += "Missing required image asset: $asset"
         }
     }
 
@@ -90,7 +107,7 @@ try {
         $errors | ForEach-Object { Write-Output "  - $_" }
         exit 1
     } else {
-        Write-Output "ALL PHASE 1 & PHASE 2 STATIC CHECKS PASSED"
+        Write-Output "ALL PHASES 1-8 STATIC & GUARDRAIL CHECKS PASSED"
     }
 } finally {
     Pop-Location
