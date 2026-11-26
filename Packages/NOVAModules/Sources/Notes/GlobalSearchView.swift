@@ -8,7 +8,7 @@ import SearchEngine
 public struct GlobalSearchView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Bindable private var router: NavigationRouter
+    private let router: NavigationRouter
 
     @State private var query: String
     @State private var selectedCategory: SearchCategory = .all

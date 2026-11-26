@@ -7,7 +7,7 @@ import DataLayer
 /// Subject management screen with pinned/all grouping, search, and CRUD sheets.
 public struct SubjectsListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Bindable private var router: NavigationRouter
+    private let router: NavigationRouter
     private let deviceID: String
 
     @State private var viewModel: SubjectsViewModel?

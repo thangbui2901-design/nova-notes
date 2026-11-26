@@ -8,6 +8,7 @@ import SwiftData
 
 @Suite("NoteEngine Repository & Formatting Tests")
 struct NoteEngineTests {
+    @MainActor
     private func makeContext() throws -> ModelContext {
         let controller = try PersistenceController(preferredMode: .inMemory)
         try controller.performStartupMaintenance()

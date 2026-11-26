@@ -3,7 +3,7 @@ import SwiftData
 
 /// Version 1 of the CloudKit-compatible NOVA Notes SwiftData schema containing all 32 domain models.
 public enum NOVASchemaV1: VersionedSchema {
-    public static let versionIdentifier = Schema.Version(1, 0, 0)
+    public static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
 
     public static var models: [any PersistentModel.Type] {
         [

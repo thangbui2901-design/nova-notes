@@ -9,6 +9,7 @@ import SwiftData
 
 @Suite("SearchEngine Local Search Tests")
 struct SearchEngineTests {
+    @MainActor
     private func makeContext() throws -> ModelContext {
         let controller = try PersistenceController(preferredMode: .inMemory)
         try controller.performStartupMaintenance()

@@ -31,6 +31,7 @@ public struct PersistenceBootstrapResult {
 public enum ModelContainerFactory {
     private static let logger = AppLogger(category: .persistence)
 
+    @MainActor
     public static func makeContainer(
         preferredMode: PersistenceStorageMode = .cloudKitPrivate(
             containerIdentifier: AppEnvironment.cloudKitContainerIdentifier

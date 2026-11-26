@@ -7,7 +7,7 @@ import DataLayer
 /// Connected personal learning Dashboard backed by live SwiftData repositories.
 public struct DashboardView: View {
     @Environment(\.modelContext) private var modelContext
-    @Bindable private var router: NavigationRouter
+    private let router: NavigationRouter
     private let deviceID: String
     private let storageModeDescription: String
 

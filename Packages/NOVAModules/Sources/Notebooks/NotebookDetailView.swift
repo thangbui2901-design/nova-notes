@@ -8,7 +8,7 @@ import NoteEngine
 /// Full Notebook workspace managing Sections (chapters) and NotePages with live paper thumbnails.
 public struct NotebookDetailView: View {
     @Environment(\.modelContext) private var modelContext
-    @Bindable private var router: NavigationRouter
+    private let router: NavigationRouter
     private let notebookID: UUID
     private let deviceID: String
 

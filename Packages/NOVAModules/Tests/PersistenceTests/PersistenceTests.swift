@@ -7,6 +7,7 @@ import SwiftData
 
 @Suite("Persistence, Seeding, Soft-Delete & Reconciliation Tests")
 struct PersistenceTests {
+    @MainActor
     private func makeTestController() throws -> PersistenceController {
         let env = AppEnvironment(
             deviceID: "test-ipad-001",

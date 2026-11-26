@@ -8,7 +8,7 @@ import NoteEngine
 /// Detailed workspace view for a single Subject displaying its notebooks and quick notebook creation.
 public struct SubjectDetailView: View {
     @Environment(\.modelContext) private var modelContext
-    @Bindable private var router: NavigationRouter
+    private let router: NavigationRouter
     private let subjectID: UUID
     private let deviceID: String
 

@@ -7,7 +7,7 @@ import DataLayer
 /// All-notebooks library with subject filtering, favorites, paper template preview, and creation sheet.
 public struct NotebooksListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Bindable private var router: NavigationRouter
+    private let router: NavigationRouter
     private let deviceID: String
 
     @State private var viewModel: NotebooksViewModel?

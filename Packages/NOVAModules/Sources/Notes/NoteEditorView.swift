@@ -8,7 +8,7 @@ import NoteEngine
 /// Rich typed note editor layered directly over live NOVA vector paper templates.
 public struct NoteEditorView: View {
     @Environment(\.modelContext) private var modelContext
-    @Bindable private var router: NavigationRouter
+    private let router: NavigationRouter
     private let pageID: UUID
     private let deviceID: String
 
