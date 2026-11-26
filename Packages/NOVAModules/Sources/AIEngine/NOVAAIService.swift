@@ -106,7 +106,7 @@ public final class NOVAAIService {
     }
 
     private func resolveActiveProvider(preferOnDevice: Bool, policy: AIConsentPolicy) async -> AIProvider {
-        if preferOnDevice && (await onDeviceProvider.isAvailable()) {
+        if preferOnDevice, await onDeviceProvider.isAvailable() {
             return onDeviceProvider
         }
         if let externalProvider, policy.allowExternalCloudAI, policy.consentedAt != nil, await externalProvider.isAvailable() {

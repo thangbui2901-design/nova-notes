@@ -28,6 +28,9 @@ try {
         if ($raw -match '\?\?\s*\(\s*try\b') {
             $errors += "Throwing operator ?? (try ...) without outer try in $($f.Name)"
         }
+        if ($raw -match '(\&\&|\|\||\?\?)\s*\(?\s*(try\s+)?await\b') {
+            $errors += "Async call inside autoclosure operator (&& / || / ??) in $($f.Name)"
+        }
         if ($f.FullName -like "*\Packages\NOVAModules\Sources\*") {
             if ($raw -match '\.topBarTrailing|\.topBarLeading|\.navigationBarTrailing|\.navigationBarLeading') {
                 $errors += "Cross-platform SPM violation (iOS-only toolbar placement) in $($f.Name)"

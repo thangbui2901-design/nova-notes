@@ -359,6 +359,7 @@ private struct PencilKitCanvasRepresentable: UIViewRepresentable {
         }
     }
 
+    @MainActor
     final class Coordinator: NSObject, PKCanvasViewDelegate {
         var parent: PencilKitCanvasRepresentable
         var isUpdatingProgrammatically = false

@@ -350,13 +350,13 @@ private struct PDFKitViewRepresentable: UIViewRepresentable {
         }
     }
 
+    @MainActor
     final class Coordinator: NSObject {
         var parent: PDFKitViewRepresentable
         init(parent: PDFKitViewRepresentable) {
             self.parent = parent
         }
 
-        @MainActor
         @objc func pageChanged(_ notification: Notification) {
             guard let pdfView = notification.object as? PDFView,
                   let doc = pdfView.document,
