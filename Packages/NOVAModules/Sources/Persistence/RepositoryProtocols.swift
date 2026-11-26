@@ -18,12 +18,15 @@ public final class SubjectRepository {
         let descriptor = FetchDescriptor<Subject>(
             predicate: #Predicate<Subject> { $0.isSoftDeleted == false && $0.isArchived == false },
             sortBy: [
-                SortDescriptor(\Subject.isPinned, order: .reverse),
                 SortDescriptor(\Subject.sortOrder, order: .forward),
                 SortDescriptor(\Subject.updatedAt, order: .reverse)
             ]
         )
-        return try context.fetch(descriptor)
+        return try context.fetch(descriptor).sorted { lhs, rhs in
+            if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
+            if lhs.sortOrder != rhs.sortOrder { return lhs.sortOrder < rhs.sortOrder }
+            return lhs.updatedAt > rhs.updatedAt
+        }
     }
 
     @discardableResult

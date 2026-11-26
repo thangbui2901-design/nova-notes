@@ -21,11 +21,13 @@ public final class NotebookRepository {
         let descriptor = FetchDescriptor<Notebook>(
             predicate: #Predicate<Notebook> { $0.isSoftDeleted == false },
             sortBy: [
-                SortDescriptor(\Notebook.isPinned, order: .reverse),
                 SortDescriptor(\Notebook.updatedAt, order: .reverse)
             ]
         )
-        let all = try context.fetch(descriptor)
+        let all = try context.fetch(descriptor).sorted { lhs, rhs in
+            if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
+            return lhs.updatedAt > rhs.updatedAt
+        }
         if let subjectID {
             return all.filter { $0.subject?.id == subjectID || $0.subjectID == subjectID }
         }
