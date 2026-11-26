@@ -10,16 +10,17 @@ import SwiftData
 @Suite("SearchEngine Local Search Tests", .serialized)
 struct SearchEngineTests {
     @MainActor
-    private func makeContext() throws -> ModelContext {
+    private func makeController() throws -> PersistenceController {
         let controller = try PersistenceController(preferredMode: .inMemory)
         try controller.performStartupMaintenance()
-        return controller.container.mainContext
+        return controller
     }
 
     @Test("LocalSearchService supports Vietnamese diacritic-insensitive matching across subjects, notebooks, notes, and tags")
     @MainActor
     func vietnameseAndMultiEntitySearch() throws {
-        let context = try makeContext()
+        let controller = try makeController()
+        let context = controller.container.mainContext
         let subjectRepo = SubjectRepository(context: context, deviceID: "ipad-test")
         let notebookRepo = NotebookRepository(context: context, deviceID: "ipad-test")
         let searchService = LocalSearchService(context: context)
@@ -47,7 +48,8 @@ struct SearchEngineTests {
     @Test("LocalSearchService excludes soft-deleted pages and notebooks")
     @MainActor
     func excludesSoftDeletedRecords() throws {
-        let context = try makeContext()
+        let controller = try makeController()
+        let context = controller.container.mainContext
         let notebookRepo = NotebookRepository(context: context, deviceID: "ipad-test")
         let searchService = LocalSearchService(context: context)
 

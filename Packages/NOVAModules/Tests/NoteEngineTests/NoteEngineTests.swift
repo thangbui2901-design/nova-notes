@@ -9,16 +9,17 @@ import SwiftData
 @Suite("NoteEngine Repository & Formatting Tests", .serialized)
 struct NoteEngineTests {
     @MainActor
-    private func makeContext() throws -> ModelContext {
+    private func makeController() throws -> PersistenceController {
         let controller = try PersistenceController(preferredMode: .inMemory)
         try controller.performStartupMaintenance()
-        return controller.container.mainContext
+        return controller
     }
 
     @Test("Notebook, Section, and NotePage CRUD with automatic page indexing and template inheritance")
     @MainActor
     func notebookSectionAndPageLifecycle() throws {
-        let context = try makeContext()
+        let controller = try makeController()
+        let context = controller.container.mainContext
         let subjectRepo = SubjectRepository(context: context, deviceID: "ipad-test")
         let notebookRepo = NotebookRepository(context: context, deviceID: "ipad-test")
 
@@ -50,7 +51,8 @@ struct NoteEngineTests {
     @Test("Tag attachment deduplicates case-insensitively and detaches cleanly via soft-delete")
     @MainActor
     func tagAttachmentAndDetachment() throws {
-        let context = try makeContext()
+        let controller = try makeController()
+        let context = controller.container.mainContext
         let notebookRepo = NotebookRepository(context: context, deviceID: "ipad-test")
 
         let notebook = try notebookRepo.createNotebook(title: "Biology")
