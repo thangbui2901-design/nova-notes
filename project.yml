@@ -1,0 +1,115 @@
+name: NOVANotes
+options:
+  bundleIdPrefix: com.personal.novanotes
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+  developmentLanguage: en
+  knownRegions:
+    - en
+    - vi
+  generateEmptyDirectories: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+
+packages:
+  NOVAModules:
+    path: Packages/NOVAModules
+
+targetTemplates:
+  NOVANotesAppBase:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: App
+        excludes:
+          - "**/*.plist"
+          - "**/*.entitlements"
+    settings:
+      base:
+        PRODUCT_NAME: "NOVA Notes"
+        MARKETING_VERSION: "2.0.0"
+        CURRENT_PROJECT_VERSION: "2"
+        INFOPLIST_FILE: App/Info.plist
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    dependencies:
+      - package: NOVAModules
+        product: AppCore
+      - package: NOVAModules
+        product: DesignSystem
+      - package: NOVAModules
+        product: DataLayer
+      - package: NOVAModules
+        product: Persistence
+      - package: NOVAModules
+        product: NoteEngine
+      - package: NOVAModules
+        product: SearchEngine
+      - package: NOVAModules
+        product: Dashboard
+      - package: NOVAModules
+        product: Subjects
+      - package: NOVAModules
+        product: Notebooks
+      - package: NOVAModules
+        product: Notes
+
+targets:
+  # Full target with iCloud / CloudKit entitlements (requires Apple Developer signing for CloudKit)
+  NOVANotes:
+    templates: [NOVANotesAppBase]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.novanotes.app
+        CODE_SIGN_ENTITLEMENTS: App/NOVANotes.entitlements
+    scheme:
+      testTargets:
+        - NOVANotesTests
+      gatherCoverageData: true
+
+  # Sideload-ready local-first target (no CloudKit entitlement; compatible with free Apple ID via Sideloadly/AltStore)
+  NOVANotesSideload:
+    templates: [NOVANotesAppBase]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.novanotes.sideload
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) NOVA_SIDELOAD"
+    scheme:
+      gatherCoverageData: false
+
+  NOVANotesTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: AppTests
+    dependencies:
+      - target: NOVANotes
+      - package: NOVAModules
+        product: AppCore
+      - package: NOVAModules
+        product: DesignSystem
+      - package: NOVAModules
+        product: DataLayer
+      - package: NOVAModules
+        product: Persistence
+      - package: NOVAModules
+        product: NoteEngine
+      - package: NOVAModules
+        product: SearchEngine
+      - package: NOVAModules
+        product: Dashboard
+      - package: NOVAModules
+        product: Subjects
+      - package: NOVAModules
+        product: Notebooks
+      - package: NOVAModules
+        product: Notes

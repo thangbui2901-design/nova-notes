@@ -1,0 +1,20 @@
+# Xcode & Swift
+.DS_Store
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+Packages/**/.build/
+Packages/**/.swiftpm/
+
+# Secrets & Local Config (NEVER commit keys)
+*.xcconfig.local
+.env
+.env.*
+Secrets.swift
+
+# Python / Verification
+__pycache__/
+*.pyc
