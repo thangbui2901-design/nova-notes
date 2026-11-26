@@ -35,7 +35,7 @@ targetTemplates:
           - "**/*.entitlements"
     settings:
       base:
-        PRODUCT_NAME: "NOVA Notes"
+        PRODUCT_NAME: "$(TARGET_NAME)"
         MARKETING_VERSION: "2.0.0"
         CURRENT_PROJECT_VERSION: "2"
         INFOPLIST_FILE: App/Info.plist
